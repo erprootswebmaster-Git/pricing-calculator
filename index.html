@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engage Positive Quote Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly agency order form, plain enough to fill in live on a call.
+   IDEA: a printed order sheet: one row per category, pick from the dropdown, the line appears beneath.
+   PICTURE: the live quote slip with large totals beside the order sheet.
+   COLOUR and TYPE: EP orange #FE5F09 as the single accent on white or deep ink; Poppins.
+   LAYOUT: order sheet left, sticky quote right; stacks to sheet then quote below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1b1b1f,#f3f1ee);--mute:light-dark(#5d5d66,#a9a7a3);--line:light-dark(#e7e4df,#2c2c31);--card:light-dark(#faf8f5,#1c1c20);--or:#FE5F09;--or-ink:light-dark(#c94600,#ff8a4c);--or-soft:light-dark(#fff1e8,#2a1a10);--slip:light-dark(#1b1b1f,#232327);--slip-ink:#fbf8f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--or-ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px}.brand span{color:var(--or)}
+.top small{color:var(--mute);font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(24px,3vw,40px);align-items:start}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.lead{color:var(--mute);margin:0 0 24px;max-width:60ch}
+h2{font-size:18px;margin:28px 0 10px;font-weight:600}
+label.f{display:block;font-size:13px;font-weight:500;margin-bottom:5px;color:var(--mute)}
+input[type=text],input[type=number],select{width:100%;font:inherit;font-size:16px;padding:9px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select{cursor:pointer;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr);gap:12px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.sheet{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cat{border-top:1px solid var(--line)}.cat:first-child{border-top:0}
+.cat-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:center;padding:16px 18px;background:var(--card)}
+.cat-h h3{margin:0;font-size:16px;font-weight:600}.cat-h p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.cat-h select{border-color:var(--or);font-weight:500}
+.svc{padding:14px 18px;border-top:1px dashed var(--line)}
+.svc-top{display:flex;align-items:center;gap:12px}
+.svc-top b{font-weight:600;font-size:15px;flex:1}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--or-soft);color:var(--or-ink);margin-left:8px;font-weight:500;white-space:nowrap}
+.lt{font-weight:700;white-space:nowrap}.lt small{font-weight:400;color:var(--mute);font-size:12px}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:18px;line-height:1;cursor:pointer;flex:none}
+.x:hover{color:var(--or-ink);border-color:var(--or)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;align-items:end}
+.bandtxt{font-size:13px;background:var(--or-soft);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;display:flex;align-items:center}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--or);flex:none}
+details.inc{margin-top:8px}
+details.inc summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--or-ink);min-height:36px;display:inline-flex;align-items:center}
+.inc h5{font-size:13px;margin:8px 0 2px;font-weight:600}
+.inc ul{margin:0 0 6px;padding-left:20px;font-size:14px}.inc li{margin:2px 0}
+.excl{font-size:13px;color:var(--mute);margin:6px 0 4px}
+.slip{position:sticky;top:20px;background:var(--slip);color:var(--slip-ink);border-radius:18px;padding:24px;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.slip .ref{display:flex;justify-content:space-between;font-size:13px;opacity:.7;gap:8px;flex-wrap:wrap}
+.slip .for{font-size:15px;margin:6px 0 16px;font-weight:500}
+.items{list-style:none;padding:0;margin:0 0 4px;font-size:14px}
+.items li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.items li span:last-child{white-space:nowrap}
+.big{border-top:1px dashed rgba(255,255,255,.25);padding:14px 0}
+.big .k{font-size:14px;opacity:.75}.big .v{font-size:clamp(28px,4vw,38px);font-weight:700;line-height:1.1;white-space:nowrap}.big .v small{font-size:15px;font-weight:400;opacity:.7}
+.big .g{font-size:13px;opacity:.7}
+.start{background:var(--or);color:#fff;border-radius:12px;padding:14px 16px;margin:12px 0}
+.start .v{font-size:26px;font-weight:700;white-space:nowrap}.start .k{font-size:13px}
+.media{font-size:13px;opacity:.8;margin:0 0 14px}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.cta button{flex:1 1 140px;font:inherit;font-size:15px;font-weight:600;min-height:48px;border-radius:12px;border:0;cursor:pointer}
+.b1{background:#fff;color:#1b1b1f}.b2{background:transparent;color:var(--slip-ink);border:1px solid rgba(255,255,255,.35)!important}
+.toast{font-size:13px;min-height:20px;margin-top:8px;color:#ffb48a}
+.terms{font-size:12.5px;opacity:.7;margin-top:12px;line-height:1.5}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+.bar{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.slip{position:static}.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;padding:10px max(5vw,16px);background:var(--slip);color:var(--slip-ink);font-size:14px}.bar b{font-size:17px;white-space:nowrap}.bar a{color:#fff;background:var(--or);padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600;white-space:nowrap}body{padding-bottom:70px}}
+@media(max-width:640px){.about{grid-template-columns:minmax(0,1fr)}.cat-h{grid-template-columns:minmax(0,1fr);gap:10px}.svc-top{flex-wrap:wrap}.svc-top b{flex-basis:calc(100% - 48px)}.svc-top .lt{order:3;width:100%}}
+@media(prefers-reduced-motion:no-preference){.svc{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Engage <span>Positive</span></div>
+  <small>Performance marketing &amp; ecommerce growth · Coimbatore, India</small>
+</header>
+
+<main class="wrap">
+  <section>
+    <h1>Build your plan, see your price</h1>
+    <p class="lead">Choose a service from any category below. Pick a package and your estimate updates instantly.</p>
+
+    <h2>About your business</h2>
+    <div class="about">
+      <div><label class="f" for="biz">Business name</label><input id="biz" type="text" placeholder="e.g. Acme Retail" autocomplete="organization"></div>
+      <div><label class="f" for="mkt">Target markets</label><select id="mkt"></select></div>
+      <div><label class="f" for="cx">Setup complexity</label><select id="cx"></select></div>
+    </div>
+    <p class="note" id="cxNote"></p>
+
+    <h2>Choose your services</h2>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <aside class="slip" id="quote" aria-live="polite">
+    <div class="ref"><span id="ref"></span><span id="valid"></span></div>
+    <div class="for" id="for">Indicative estimate</div>
+    <ul class="items" id="items"></ul>
+    <div class="big"><div class="k">Monthly retainer</div><div class="v" id="mo">₹0<small> /month</small></div><div class="g" id="moG"></div></div>
+    <div class="big"><div class="k">One-time project &amp; setup fees</div><div class="v" id="ot">₹0</div><div class="g" id="otG"></div></div>
+    <div class="start"><div class="k">To get started (incl. 18% GST)</div><div class="v" id="st">₹0</div><div class="k" id="stN"></div></div>
+    <p class="media" id="media"></p>
+    <div class="cta">
+      <button type="button" class="b1" id="copy">Copy my quote</button>
+      <button type="button" class="b2" id="reset">Start over</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <p class="terms">Indicative estimate in INR, excluding GST unless stated. Ad budgets, tool licences, hosting and third-party costs are separate. Final pricing is confirmed in a written proposal after a short discovery call. We never guarantee rankings, ROAS, AI citations or specific results.</p>
+  </aside>
+</main>
+
+<div class="bar"><span>Monthly <b id="barMo">₹0</b></span><a href="#quote">View quote</a></div>
+<p class="foot">Engage Positive · 4th Floor, N Towers, Tex Park Road, Coimbatore 641014 · <a href="https://engagepositive.com/">engagepositive.com</a> · Projects billed 50% before start and 50% on acceptance. Retainers invoiced monthly in advance. Proposals and invoices are issued by ERPROOTS Private Limited.</p>
+
+<script>
+{
+const GROUPS=[['Websites & creative','Websites, online stores, landing pages, branding, upkeep'],['Get found on Google & AI search','SEO, AI search visibility (AEO / GEO), content'],['Paid ads & demand','Google, Meta and LinkedIn ads, account-based marketing'],['Convert & measure','Conversion optimisation, automation, tracking'],['All-in-one','One team running several channels together']];
+const TIERS=['Starter','Growth','Advanced'];
+const AD={floor:30000,pct:.30,cap:300000,over:.15,bands:[100000,300000]};
+const S=[
+{id:'web',g:0,n:'Corporate website',b:'Project',p:[30000,65000,125000],u:'Additional pages',up:3500,su:0,m:.15,inc:[
+['Up to 5 pages (for example Home, About, Services, Contact and one more)','Premium template customised to your brand colours, fonts and logo','Mobile-responsive layout tested on phone, tablet and desktop','WordPress CMS so your team can edit text and images','1 enquiry form with email notification and thank-you page','WhatsApp chat and click-to-call buttons','On-page SEO basics: page titles, meta descriptions, headings and image alt text','XML sitemap, robots.txt and Google Search Console setup','GA4 and Google Tag Manager with form-submission tracking','SSL, basic security hardening and speed optimisation','2 rounds of design revisions','30 days of post-launch bug-fix support','Delivery in about 3 to 4 weeks'],
+['Up to 10 pages','Custom homepage design and custom UI sections','Up to 3 forms, or 1 form connected to your CRM','Blog or news section set up and styled','Organisation and FAQ schema markup','Core Web Vitals optimisation','Meta Pixel and Google Ads conversion tags','1-hour CMS training session with recording','3 rounds of revisions, delivery in about 5 to 6 weeks'],
+['15 to 25 pages, with UX wireframes approved before design','Fully custom design (no template)','Conditional or dynamic features, such as filters, calculators or gated downloads','Up to 2 integrations (CRM, booking tool or payment link)','Advanced schema and AI-search-ready page structure','60 days of post-launch support, delivery in about 8 to 10 weeks']],
+x:'Copywriting (we place the content you provide), more than 10 stock images, hosting and domain, multilingual sites, server-side tracking'},
+{id:'ecom',g:0,n:'E-commerce website',b:'Project',p:[40000,90000,175000],u:'Additional products',up:500,su:0,m:.2,inc:[
+['Shopify or WooCommerce store on a quality theme customised to your brand','Up to 15 products uploaded with variants, images and the descriptions you provide','Home, collection, product, cart, checkout, About, Contact and policy pages','Payment gateway setup (Razorpay, PayU, Stripe or similar)','Shipping zones and rates, with 1 shipping partner connected','GST-ready tax settings and order email notifications','Mobile-responsive and speed-optimised','GA4 ecommerce tracking and Meta Pixel (view, add to cart, purchase)','Google Merchant Center product feed connected','Basic product-page SEO','Store admin walkthrough session','30 days of post-launch support, delivery in about 4 to 5 weeks'],
+['Up to 50 products','Custom homepage and product-page layout','Collection filters, search, and upsell or cross-sell blocks','2 integrations, such as WhatsApp, a reviews app or a shipping aggregator','Abandoned-cart email setup','Product and review schema markup','Delivery in about 6 to 8 weeks'],
+['Up to 150 products','Up to 2 custom workflows: bundles, subscriptions, B2B or wholesale pricing','Up to 4 integrations, including your CRM or email platform','Meta Conversions API through the platform\'s native integration','60 days of post-launch support, delivery in about 10 to 12 weeks']],
+x:'Platform subscription and paid apps, product photography and copywriting, ERP or SAP sync, custom checkout development, multilingual stores, custom server-side tracking'},
+{id:'lp',g:0,n:'Landing page',b:'Project',p:[15000,30000,50000],u:'Additional variants',up:6000,su:0,m:.1,inc:[
+['1 responsive landing page for a single offer or campaign','Layout built from your brief: hero, benefits, proof, FAQ and form','1 lead form with email notification and thank-you page','GA4, Meta Pixel and Google Ads conversion tracking','Speed-optimised for ad traffic','2 rounds of revisions, delivery in about 1 week'],
+['Custom design (not template-based)','Conversion-copy support: we edit and structure your copy','2 page variants for A/B testing','Form connected to your CRM or a Google Sheet','Delivery in about 2 weeks'],
+['Heatmaps and session recordings set up (Microsoft Clarity)','Dynamic sections, such as city or keyword-based headlines','CRM handoff with lead-source (UTM) tracking','3 rounds of revisions, delivery in about 3 weeks']],
+x:'Copywriting from scratch beyond the agreed brief, video production, page-builder subscriptions, complex CRM flows'},
+{id:'brand',g:0,n:'Branding & creative',b:'Project',p:[25000,60000,120000],u:'Additional creative assets',up:2500,su:0,m:.1,inc:[
+['Brand discovery questionnaire and 1 workshop call','1 visual identity direction','3 logo concepts, refined into 1 final logo','Logo set: primary, secondary, icon and single-colour versions','Colour palette and typography pairing','Mini brand guide (PDF, 6 to 8 pages)','Business card and letterhead design','Final files in AI, SVG, PNG and PDF','2 rounds of revisions, delivery in about 2 to 3 weeks'],
+['2 visual directions to choose from','Full brand guidelines (20+ pages): logo usage, tone of voice, imagery style','Social media starter kit: profile image, covers and 6 post templates','Company profile or capability deck (up to 10 pages)','Email signature design','3 rounds of revisions, delivery in about 4 to 5 weeks'],
+['Brand strategy: positioning, audience personas and messaging pillars','Complete brand system with icon set and graphic patterns','Campaign creative platform with a key visual','Asset pack: 12 social templates, presentation template and ad creative templates','Delivery in about 6 to 8 weeks']],
+x:'Naming, trademark search and filing, packaging design, photo and video shoots, printing'},
+{id:'maint',g:0,n:'Website maintenance',b:'Monthly',p:[5000,10000,20000],u:'Additional support hours',up:1500,su:0,m:.1,inc:[
+['WordPress or Shopify core, theme and plugin or app updates','Weekly backups kept for 30 days','Uptime monitoring and monthly security scan','Up to 2 hours of content edits a month','Response within 2 working days','Monthly maintenance report'],
+['Daily backups','Up to 5 hours of edits or minor enhancements a month','Monthly speed and broken-link check','Response within 1 working day'],
+['Priority support: response the same working day','Up to 10 hours of edits or enhancements a month','Proactive performance and SEO health fixes','Quarterly website review call']],
+x:'New features, hosting and domain, premium licences, rebuilds or redesigns'},
+{id:'seo',g:1,n:'SEO',b:'Monthly',p:[20000,40000,75000],u:'Additional optimised pages',up:2500,su:0,m:.2,inc:[
+['1 website and 1 target market','Month 1: full technical and on-page audit with a prioritised fix list','Keyword research and mapping for up to 25 keywords','Up to 4 priority pages optimised each month (titles, meta, headings, content, internal links)','Technical fixes we can make in your CMS: redirects, broken links, sitemap and indexing','Google Search Console and GA4 monitoring','Google Business Profile optimisation (if you have a physical location)','Organisation and FAQ schema markup','Monthly report: rankings, traffic, leads and next month\'s plan'],
+['Up to 50 tracked keywords','Up to 8 page optimisations a month','2 SEO article drafts a month','Quarterly competitor gap analysis','Core Web Vitals and site-speed improvements','Local citations and business listings (up to 10 a month)','Fortnightly update call'],
+['Up to 100 tracked keywords','Up to 15 page optimisations a month','4 SEO articles a month','Technical roadmap: site architecture, faceted navigation and international readiness','Outreach-based link building: 4 to 6 earned links a month (no paid placements)','Monthly strategy call and quarterly business review']],
+x:'Site rebuilds, content beyond the stated volume, paid backlinks or PR placements. Rankings and traffic are never guaranteed'},
+{id:'aeo',g:1,n:'AEO / GEO (AI search visibility)',b:'Monthly',p:[30000,55000,90000],u:'Additional AI-ready pages',up:3500,su:0,m:.25,inc:[
+['AI visibility baseline across ChatGPT, Perplexity, Gemini and Google AI Overviews','Prompt research: up to 25 buyer prompts tracked monthly','Entity audit: how AI tools describe your brand, with a correction plan','Up to 4 pages a month rewritten to be AI-readable (direct answers, FAQs, comparison tables)','Schema markup for organisation, FAQ and products or services','Brand profile consistency check across Google Business Profile, LinkedIn and directories','Monthly citation and mention monitoring report'],
+['Up to 50 prompts tracked','8 AI-ready pages a month','1 topic cluster built each quarter','Competitor share of voice in AI answers','Third-party mention plan: review sites, listicles and community answers to target','Fortnightly update call'],
+['Up to 100 prompts, with multi-brand or multi-category monitoring','15 AI-ready pages a month','6-month structured publishing roadmap','Knowledge-panel and entity work where eligible','Monthly strategy call']],
+x:'Guaranteed AI citations, digital PR placements, third-party tool licences, paid reviews'},
+{id:'content',g:1,n:'Content marketing',b:'Monthly',p:[15000,30000,50000],u:'Additional articles',up:4000,su:0,m:.15,inc:[
+['Content strategy and topic plan from keyword and audience research','Monthly content calendar','3 SEO blog articles a month (1,000 to 1,500 words each)','On-page SEO for every article: title, meta, headings, internal links and FAQ section','1 custom featured image per article','Publishing in your CMS','1 revision round per article','Monthly content performance report'],
+['5 articles a month','1 pillar page or long-form guide each quarter (2,500+ words)','2 social snippets per article for LinkedIn or Instagram','Refresh of 2 existing articles a month'],
+['8 articles a month, including 2 founder or expert-led pieces written from interviews','1 downloadable asset each quarter (e-book, checklist or report)','Newsletter repurposing and distribution plan','Monthly strategy call']],
+x:'Video production, PR placements, translation, original research or surveys'},
+{id:'gads',g:2,n:'Google Ads',b:'Monthly',ads:1,su:10000,inc:[
+['Account audit or new account structure, with conversion tracking check','Keyword research and negative keyword lists','Up to 3 active campaigns (Search, Performance Max or Shopping)','Ad copy and assets: sitelinks, callouts, call and image extensions','Weekly bid, budget and search-term optimisation','Monthly performance report and review call'],
+['Up to 6 active campaigns, including YouTube or Demand Gen','Weekly ad copy and creative tests','Audience and remarketing lists','Landing-page improvement recommendations','Fortnightly reporting'],
+['Multi-campaign programme across Search, Performance Max, Shopping and YouTube','Funnel experiments and budget pacing across campaigns','Enhanced conversions or offline conversion import (where your CRM allows)','Looker Studio live dashboard','Weekly reporting call']],
+x:'Ad budget, video production, landing-page builds, other ad platforms'},
+{id:'meta',g:2,n:'Meta Ads (Facebook & Instagram)',b:'Monthly',ads:1,su:10000,inc:[
+['Business Manager, Pixel and Conversions API check (native integration)','Audience research: interests, lookalikes and retargeting','Up to 3 active campaigns','Ad copy and up to 6 static creatives a month from your brand assets','Weekly optimisation','Monthly performance report'],
+['Up to 6 active campaigns','12 creatives a month, including 2 short video edits from your footage','Multiple creative themes and audience tests','Catalogue and dynamic ads (ecommerce)','Fortnightly reporting'],
+['Up to 20 creatives a month for faster testing','Full-funnel structure: prospecting, retargeting and retention','Advantage+ and dynamic product ads','Looker Studio live dashboard','Weekly reporting call']],
+x:'Ad budget, UGC creators, photo and video shoots, landing-page builds'},
+{id:'li',g:2,n:'LinkedIn Ads',b:'Monthly',ads:1,su:15000,inc:[
+['Campaign Manager and Insight Tag setup check','2 target audience segments (job title, industry, company size)','Lead Gen Form or website conversion campaigns','Ad copy and up to 4 creatives a month','Weekly optimisation','Monthly performance report'],
+['Up to 4 audience segments','Company and contact list (matched audience) uploads','Lead forms synced to your CRM','Document and carousel ad formats','Fortnightly reporting'],
+['ABM-style targeting with your target account lists','CRM feedback loop to optimise for lead quality','Conversation and message ads','Weekly reporting call']],
+x:'Ad budget, premium content assets (whitepapers, videos), sales outreach'},
+{id:'abm',g:2,n:'Account-based marketing',b:'Monthly',p:[50000,100000,200000],u:'Additional account segments',up:10000,su:20000,m:.25,inc:[
+['Ideal customer profile (ICP) workshop','Target list of up to 50 accounts in 1 segment, approved by you','Buying-committee map: roles and key messages','Coordinated plan across ads, content and outreach','2 tailored content pieces a month for the segment','LinkedIn and email outreach templates for your sales team','Monthly account engagement report'],
+['3 segments, up to 150 accounts','Tailored ads and content for each segment','1 personalised landing-page section per segment on your existing site','Fortnightly sync with your sales team'],
+['5+ segments, up to 300 accounts','Integrated nurture flows','Sales enablement kit: battlecards and one-pagers','Quarterly account review']],
+x:'Ad budget, data subscriptions (such as Apollo or ZoomInfo), SDR outreach labour, new custom pages'},
+{id:'cro',g:3,n:'Conversion rate optimisation',b:'Monthly',p:[25000,50000,90000],u:'Additional experiments',up:9000,su:15000,m:.15,inc:[
+['Conversion audit of key pages and your funnel','Heatmap and session-recording setup and review (Microsoft Clarity)','GA4 funnel analysis','1 test or UX improvement a month, designed and built in your CMS','Monthly findings report with a prioritised backlog'],
+['2 experiments or UX improvements a month','Funnel drop-off analysis','Form and checkout optimisation','On-site survey or poll for visitor feedback'],
+['Up to 4 experiments a month','Statistical analysis of test results','Coordination with your development team','Quarterly CRO roadmap']],
+x:'Full website redesign, testing-tool subscriptions, heavy development work'},
+{id:'auto',g:3,n:'Marketing automation',b:'Monthly',p:[15000,35000,70000],u:'Additional automation flows',up:6500,su:25000,m:.2,inc:[
+['Customer journey mapping','Setup or audit of your email or WhatsApp platform (Klaviyo, Omnisend, Zoho, HubSpot or similar)','2 automated flows built and managed, such as welcome series and abandoned cart','Up to 3 emails per flow, designed from templates','Basic segmentation: new, active and lapsed customers','Monthly flow performance report'],
+['Up to 5 flows, such as browse abandonment, post-purchase and win-back','2 campaign emails a month','Advanced segmentation','Subject-line and content A/B tests','Fortnightly reporting'],
+['Up to 10 flows across email, SMS or WhatsApp','Lead scoring and CRM handoff to sales','Attribution reporting dashboard','Monthly strategy call']],
+x:'Platform licences, message and API costs, data migration, custom integrations'},
+{id:'ana',g:3,n:'Analytics & tracking',b:'Project',p:[12000,40000,75000],u:'Additional conversion events',up:1500,su:0,m:.15,inc:[
+['GA4 and Google Tag Manager audit or fresh setup','Up to 5 conversion events (forms, calls, WhatsApp clicks, purchases)','Meta Pixel and Google Ads conversion tags','Cookie consent basics (Consent Mode v2)','QA and testing in debug mode','Handover document listing everything tracked'],
+['Up to 15 events','Full ecommerce funnel tracking','Cross-check of GA4 against ad platform data','Standard Looker Studio dashboard','30 days of tracking monitoring'],
+['Multi-domain and subdomain tracking','Full event map and data layer specification','Custom dashboard combining ads, GA4 and CRM data','60 days of tracking monitoring']],
+x:'Server-side tracking infrastructure, data warehouse, complex cross-domain setups'},
+{id:'e360',g:4,n:'Engage360 integrated growth',b:'Monthly',p:[75000,150000,300000],u:'Additional managed channels',up:15000,su:30000,m:.25,inc:[
+['Dedicated growth manager','Cross-channel growth strategy and 90-day roadmap','Up to 2 managed channels at Starter scope (for example SEO and Google Ads)','Unified monthly dashboard and report','Monthly strategy call'],
+['Up to 3 managed channels at Growth scope','Fortnightly strategy calls','Quarterly business review'],
+['Dedicated growth pod: strategist plus channel specialists','Up to 5 managed channels','Weekly strategy calls']],
+x:'Ad budget, unlimited production, third-party tools'}
+];
+
+const CX=[['Standard',1,'One brand with a clean, working setup'],['Elevated',1.2,'Several product lines, some integrations, or taking over a messy account'],['Complex',1.5,'Regulated sector, heavy integrations or multiple brands']];
+const GST=.18,KEY='ep-quote-v3';
+const by=Object.fromEntries(S.map(s=>[s.id,s]));
+const $=id=>document.getElementById(id);
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=s=>s.n.split(' (')[0];
+const blank=id=>({t:0,u:0,s:by[id].ads?50000:0,su:false});
+const fresh=()=>({biz:'',mkt:1,cx:0,order:['seo'],L:{seo:blank('seo')}});
+let st=fresh();const open=new Set();
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.order&&v.order.every(id=>by[id]))st=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const d=new Date(),vd=new Date(d.getTime()+30*864e5);
+const fmtD=x=>x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const ref='EP-Q-'+d.toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.floor(1000+Math.random()*9000);
+$('ref').textContent=ref;$('valid').textContent='Valid until '+fmtD(vd);
+
+const adFee=sp=>sp<=AD.cap?Math.max(AD.floor,sp*AD.pct):AD.cap*AD.pct+(sp-AD.cap)*AD.over;
+const band=sp=>sp<=AD.bands[0]?0:sp<=AD.bands[1]?1:2;
+const bandLabel=['budget up to ₹1,00,000','budget ₹1,00,001 to ₹3,00,000','budget above ₹3,00,000'];
+const tierOf=id=>by[id].ads?band(+st.L[id].s||0):st.L[id].t;
+function calc(id){
+  const s=by[id],l=st.L[id];
+  if(s.ads){const sp=+l.s||0;return {fee:Math.round(adFee(sp)),setup:l.su?s.su:0,spend:sp}}
+  const cx=s.p[l.t]*CX[st.cx][1];
+  const mk=cx*Math.max(0,st.mkt-1)*s.m;
+  return {fee:Math.round(cx+mk+(+l.u||0)*s.up),setup:l.su?s.su:0,spend:0};
+}
+function incHTML(id){
+  const s=by[id],t=tierOf(id);let h='';
+  for(let i=0;i<=t;i++)h+=`<h5>${i===0?TIERS[0]+' includes':TIERS[i]+' adds'}</h5><ul>${s.inc[i].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<summary>See what's included in ${TIERS[t]}</summary>${h}<p class="excl"><strong>Not included:</strong> ${esc(s.x)}.</p>`;
+}
+function row(id){
+  const s=by[id],l=st.L[id],mo=s.b==='Monthly',per=mo?'/mo':'';
+  const ctrl=s.ads
+    ?`<div><label class="f" for="s-${id}">Monthly ad budget (₹)</label><input id="s-${id}" type="number" min="0" step="5000" inputmode="numeric" data-k="s" value="${+l.s||0}"></div><div class="bandtxt" data-band></div>`
+    :`<div><label class="f" for="t-${id}">Package</label><select id="t-${id}" data-k="t">${TIERS.map((t,i)=>`<option value="${i}" ${i===l.t?'selected':''}>${t} · ${inr(s.p[i])}${per}</option>`).join('')}</select></div>
+      <div><label class="f" for="u-${id}">${s.u} (${inr(s.up)} each)</label><input id="u-${id}" type="number" min="0" step="1" inputmode="numeric" data-k="u" value="${+l.u||0}"></div>`;
+  const setup=s.su?`<label class="chk"><input type="checkbox" data-k="su" ${l.su?'checked':''}> New setup from scratch (+${inr(s.su)} one-time)</label>`:'';
+  return `<div class="svc" data-id="${id}">
+    <div class="svc-top"><b>${esc(s.n)}<span class="tag">${mo?'Monthly':'One-time'}</span></b><span class="lt" data-lt></span><button type="button" class="x" data-rm aria-label="Remove ${esc(s.n)}">×</button></div>
+    <div class="ctrl">${ctrl}${setup}</div>
+    <details class="inc" data-inc data-t="${tierOf(id)}" ${open.has(id)?'open':''}>${incHTML(id)}</details>
+  </div>`;
+}
+function renderSheet(){
+  $('sheet').innerHTML=GROUPS.map(([g,sub],gi)=>{
+    const all=S.filter(s=>s.g===gi),left=all.filter(s=>!st.order.includes(s.id));
+    const opts=left.length?`<option value="">+ Add a service</option>${left.map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}`:'<option value="">All added</option>';
+    return `<div class="cat"><div class="cat-h"><div><h3>${g}</h3><p>${sub}</p></div><select data-add aria-label="Add a ${g} service" ${left.length?'':'disabled'}>${opts}</select></div>${st.order.filter(id=>by[id].g===gi).map(row).join('')}</div>`;
+  }).join('');
+  figures();
+}
+function figures(){
+  let mo=0,ot=0,proj=0,setup=0,spend=0;const rows=[];
+  for(const id of st.order){
+    const s=by[id],r=calc(id),el=document.querySelector(`.svc[data-id="${id}"]`),t=tierOf(id);
+    if(s.b==='Monthly')mo+=r.fee;else{ot+=r.fee;proj+=r.fee}
+    ot+=r.setup;setup+=r.setup;spend+=r.spend;
+    rows.push([`${short(s)} · ${TIERS[t]}`,inr(r.fee)+(s.b==='Monthly'?'/mo':'')]);
+    if(r.setup)rows.push([`${short(s)} setup`,inr(r.setup)]);
+    if(el){
+      el.querySelector('[data-lt]').innerHTML=inr(r.fee)+(s.b==='Monthly'?'<small> /mo</small>':'');
+      if(s.ads){
+        el.querySelector('[data-band]').textContent=`${TIERS[t]} package (${bandLabel[t]}). Fee: ${r.spend<=AD.cap?(r.spend*AD.pct<AD.floor?'₹30,000 minimum':'30% of ad budget'):'30% of ₹3,00,000 + '+AD.over*100+'% of the rest'}`;
+        const det=el.querySelector('[data-inc]');
+        if(det.dataset.t!==String(t)){det.innerHTML=incHTML(id);det.dataset.t=t}
+      }
+    }
+  }
+  const start=(mo+setup+proj*.5)*(1+GST);
+  $('items').innerHTML=rows.length?rows.map(r=>`<li><span>${esc(r[0])}</span><span>${r[1]}</span></li>`).join(''):'<li><span>Add a service to begin</span><span></span></li>';
+  $('mo').innerHTML=inr(mo)+'<small> /month</small>';
+  $('moG').textContent=mo?`${inr(mo*(1+GST))} /month incl. GST`:'';
+  $('ot').textContent=inr(ot);
+  $('otG').textContent=ot?`${inr(ot*(1+GST))} incl. GST`:'';
+  $('barMo').textContent=inr(mo)+(ot?' + '+inr(ot)+' one-time':'');
+  $('st').textContent=inr(start);
+  $('stN').textContent=proj?'First month retainer + setup + 50% project advance':'First month retainer + any setup fees';
+  $('media').textContent=spend?`Plus ${inr(spend)}/month ad budget, paid by you directly to the ad platforms (not invoiced by us).`:'';
+  $('for').textContent=st.biz.trim()?'Prepared for '+st.biz.trim():'Indicative estimate';
+  save();
+  return {mo,ot,start,spend};
+}
+function quoteText(){
+  const t=figures(),L=[];
+  L.push(`Engage Positive | Indicative quote ${ref}`);
+  if(st.biz.trim())L.push(`Prepared for: ${st.biz.trim()}`);
+  L.push(`Date: ${fmtD(d)} | Valid until: ${fmtD(vd)}`,`Target markets: ${st.mkt} | Complexity: ${CX[st.cx][0]}`,'');
+  for(const id of st.order){const s=by[id],l=st.L[id],r=calc(id),k=tierOf(id);
+    L.push(`${s.n} (${TIERS[k]}, ${s.b==='Monthly'?'monthly':'one-time'}): ${inr(r.fee)}${s.b==='Monthly'?'/month':''}`);
+    for(let i=0;i<=k;i++)for(const x of s.inc[i])L.push(`  - ${x}`);
+    if(!s.ads&&+l.u)L.push(`  - Extra: ${+l.u} x ${s.u.toLowerCase()}`);
+    if(r.setup)L.push(`  - Setup: ${inr(r.setup)} one-time`);
+    if(r.spend)L.push(`  - Ad budget: ${inr(r.spend)}/month, paid directly to the platform`);
+    L.push(`  Not included: ${s.x}`,'');}
+  L.push(`Monthly retainer: ${inr(t.mo)} + GST`,`One-time fees: ${inr(t.ot)} + GST`,`To get started: ${inr(t.start)} incl. 18% GST`);
+  if(t.spend)L.push(`Ad budget paid directly to platforms: ${inr(t.spend)}/month`);
+  L.push('','Indicative estimate. Final pricing is confirmed in a written proposal after discovery. Tools, licences, hosting and ad budgets are separate. Results are not guaranteed.','engagepositive.com');
+  return L.join('\n');
+}
+function toast(m){$('toast').textContent=m;setTimeout(()=>$('toast').textContent='',3500)}
+function renderAbout(){
+  $('biz').value=st.biz;
+  $('mkt').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i+1===st.mkt?'selected':''}>${i+1} ${i?'markets':'market'}</option>`).join('');
+  $('cx').innerHTML=CX.map((c,i)=>`<option value="${i}" ${i===st.cx?'selected':''}>${c[0]}</option>`).join('');
+  $('cxNote').textContent=`${CX[st.cx][0]}: ${CX[st.cx][2]}. Markets means countries, regions or languages. Neither changes ad management fees.`;
+}
+
+$('biz').addEventListener('input',e=>{st.biz=e.target.value;figures()});
+$('mkt').addEventListener('change',e=>{st.mkt=+e.target.value;figures()});
+$('cx').addEventListener('change',e=>{st.cx=+e.target.value;renderAbout();figures()});
+$('sheet').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.matches('[data-add]')){const id=t.value;if(!id)return;st.order.push(id);st.L[id]=st.L[id]||blank(id);renderSheet();
+    const n=document.querySelector(`.svc[data-id="${id}"] input,.svc[data-id="${id}"] select`);if(n)n.focus();return}
+  const r=t.closest('.svc');if(!r)return;const id=r.dataset.id,l=st.L[id];
+  if(t.dataset.k==='t'){l.t=+t.value;const det=r.querySelector('[data-inc]');det.innerHTML=incHTML(id);det.dataset.t=l.t;figures()}
+  else if(t.dataset.k==='su'){l.su=t.checked;figures()}
+});
+$('sheet').addEventListener('input',e=>{const t=e.target,r=t.closest('.svc');if(!r||!['u','s'].includes(t.dataset.k))return;
+  st.L[r.dataset.id][t.dataset.k]=Math.max(0,Math.floor(+t.value||0));figures()});
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const id=b.closest('.svc').dataset.id;
+  st.order=st.order.filter(x=>x!==id);open.delete(id);renderSheet()});
+$('sheet').addEventListener('toggle',e=>{const r=e.target.closest&&e.target.closest('.svc');if(!r)return;e.target.open?open.add(r.dataset.id):open.delete(r.dataset.id)},true);
+$('copy').addEventListener('click',async()=>{
+  if(!st.order.length){toast('Add at least one service first.');return}
+  try{await navigator.clipboard.writeText(quoteText());toast('Quote copied. Paste it into email or WhatsApp.')}
+  catch(e){toast('Copy was blocked by your browser. Select the quote on screen instead.')}});
+$('reset').addEventListener('click',()=>{st=fresh();open.clear();renderAbout();renderSheet();toast('Cleared. Start fresh.')});
+
+renderAbout();renderSheet();
+}
+</script>
+</body>
+</html>
