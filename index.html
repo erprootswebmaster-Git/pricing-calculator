@@ -98,7 +98,7 @@ details.inc summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--or
   </section>
 
   <aside class="slip" id="quote" aria-live="polite">
-    <div class="ref"><span id="ref"></span><span id="valid"></span></div>
+    <div class="ref"><span id="ref"></span></div>
     <div class="for" id="for">Indicative estimate</div>
     <ul class="items" id="items"></ul>
     <div class="big"><div class="k">Monthly retainer</div><div class="v" id="mo">₹0<small> /month</small></div><div class="g" id="moG"></div></div>
@@ -218,10 +218,10 @@ let st=fresh();const open=new Set();
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.order&&v.order.every(id=>by[id]))st=v}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
-const d=new Date(),vd=new Date(d.getTime()+30*864e5);
+const d=new Date();
 const fmtD=x=>x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 const ref='EP-Q-'+d.toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.floor(1000+Math.random()*9000);
-$('ref').textContent=ref;$('valid').textContent='Valid until '+fmtD(vd);
+$('ref').textContent=ref;
 
 const adFee=sp=>sp<=AD.cap?Math.max(AD.floor,sp*AD.pct):AD.cap*AD.pct+(sp-AD.cap)*AD.over;
 const band=sp=>sp<=AD.bands[0]?0:sp<=AD.bands[1]?1:2;
@@ -295,7 +295,7 @@ function quoteText(){
   const t=figures(),L=[];
   L.push(`Engage Positive | Indicative quote ${ref}`);
   if(st.biz.trim())L.push(`Prepared for: ${st.biz.trim()}`);
-  L.push(`Date: ${fmtD(d)} | Valid until: ${fmtD(vd)}`,`Target markets: ${st.mkt} | Complexity: ${CX[st.cx][0]}`,'');
+  L.push(`Date: ${fmtD(d)}`,`Target markets: ${st.mkt} | Complexity: ${CX[st.cx][0]}`,'');
   for(const id of st.order){const s=by[id],l=st.L[id],r=calc(id),k=tierOf(id);
     L.push(`${s.n} (${TIERS[k]}, ${s.b==='Monthly'?'monthly':'one-time'}): ${inr(r.fee)}${s.b==='Monthly'?'/month':''}`);
     for(let i=0;i<=k;i++)for(const x of s.inc[i])L.push(`  - ${x}`);
